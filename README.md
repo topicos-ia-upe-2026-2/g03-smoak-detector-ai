@@ -1,11 +1,65 @@
-# E2 — Dados preparados e primeira adaptação
+# Smoak Detector AI — dados, treinamento e aplicação local
 
-Esta branch reúne somente a segunda entrega do **Smoak Detector AI**: preparação dos dados, baseline comparável, fine-tuning inicial e registro dos primeiros resultados e obstáculos.
+Este repositório reúne a preparação dos dados, os experimentos com YOLOv7 e a aplicação web local para análise de imagens com possíveis indícios de fumaça e fogo.
+
+## Aplicação local — E3
+
+A aplicação Gradio recebe uma imagem JPG ou PNG, executa o checkpoint adaptado, desenha as caixas detectadas e apresenta um alerta para revisão humana. Também exibe a confiança, as coordenadas, a latência e permite baixar a imagem anotada e o CSV da análise atual. Nenhum histórico é mantido.
+
+### Pré-requisitos
+
+- Python 3.12 recomendado. Evite o Python 3.14 por enquanto, pois o Gradio ainda
+  apresenta incompatibilidade nessa versão;
+- Git;
+- checkpoint em `weights/smoak_detector_best.pt`;
+- GPU NVIDIA opcional. A aplicação possui fallback para CPU.
+
+O checkpoint e a cópia local do YOLOv7 são ignorados pelo Git. Não envie pesos grandes diretamente para o repositório.
+
+### Instalação no Windows
+
+Crie e ative um ambiente virtual:
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+```
+
+Instale `torch` e `torchvision` usando o comando indicado pelo [seletor oficial do PyTorch](https://pytorch.org/get-started/locally/), escolhendo Windows, Pip e a opção CUDA compatível. Para testar somente em CPU, use a opção CPU do seletor.
+
+Depois instale as dependências e prepare o YOLOv7:
+
+```powershell
+python -m pip install -r requirements-app.txt
+python scripts/setup_yolov7.py
+```
+
+O script fixa o YOLOv7 no commit `a207844b1ce82d204ab36d87d496728d3d2348e7`, usado no treinamento.
+
+### Execução
+
+```powershell
+python app.py
+```
+
+O navegador abrirá a interface local. Envie uma imagem, ajuste o limiar entre `0,10` e `0,90` e clique em **Analisar imagem**.
+
+### Testes rápidos
+
+```powershell
+python -m unittest discover -s tests -v
+```
+
+### Limitações de uso
+
+Este é um protótipo acadêmico de apoio à triagem visual. Uma detecção representa apenas um indício e deve ser revisada por uma pessoa. A aplicação não substitui sensores certificados, equipes de emergência ou protocolos de segurança e não realiza acionamentos automáticos.
 
 ## Estrutura atual do projeto
 
 ```text
 smoak-detector-ia/
+├── app.py                            # interface local em Gradio
 ├── data/
 │   └── README.md                    # origem, licença e organização do D-Fire
 ├── docs/
@@ -14,11 +68,16 @@ smoak-detector-ia/
 │   ├── experimentos.md              # métricas, tempos e obstáculos
 │   └── relatorio.md                 # conteúdo-fonte do relatório da entrega
 ├── notebooks/
-│   └── e2_dados_baseline.ipynb      # execução completa no Google Colab
+│   ├── e2_dados_baseline.ipynb      # execução inicial no Google Colab
+│   └── e3_treinamento_completo.ipynb # treinamento completo e retomável
 ├── output/
 │   └── pdf/
 │       └── relatorio_e2_smoak_detector.pdf
 ├── src/
+│   ├── alert_service.py             # estados e mensagens de alerta
+│   ├── detector.py                  # carregamento e inferência YOLOv7
+│   ├── domain.py                    # tipos de detecção e resultado
+│   ├── image_processing.py          # anotação e exportação CSV
 │   ├── yolov7_compat/
 │   │   └── sitecustomize.py         # compatibilidade com o Colab atual
 │   ├── clean_dfire.py               # limpeza das anotações
@@ -26,9 +85,10 @@ smoak-detector-ia/
 │   ├── prepare_dfire.py             # auditoria e geração do dfire.yaml
 │   └── run_baseline.py              # baseline, fine-tuning e avaliação
 ├── CONTRIBUTING.md
+├── requirements-app.txt             # dependências da aplicação local
 ├── requirements.txt                 # dependências diretas do projeto
 ├── requirements-colab.txt           # dependências adicionais de treinamento
-└── README.md                         # resumo da entrega E2
+└── README.md                         # instruções e resumo do projeto
 ```
 
 Imagens do dataset, pesos e checkpoints não aparecem nessa árvore porque permanecem fora do Git. Eles são obtidos ou gerados durante a execução no Colab.
