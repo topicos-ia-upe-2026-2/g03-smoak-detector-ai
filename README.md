@@ -2,6 +2,54 @@
 
 Este repositório reúne a preparação dos dados, os experimentos com YOLOv7 e a aplicação web local para análise de imagens com possíveis indícios de fumaça e fogo.
 
+## Estado da entrega E3
+
+A E3 consolidou o projeto como um protótipo local utilizável e ampliou o
+treinamento para toda a partição de treino do D-Fire. O escopo final compara
+conceitualmente duas estratégias do YOLOv7:
+
+- **Modelo A:** dez épocas com `freeze=50`, preservado como modelo da aplicação;
+- **Modelo B:** dez épocas com `freeze=0` e `seed=42`, treinado e preservado no
+  Google Drive;
+- **Modelo C gradual:** retirado do escopo desta entrega para concentrar o
+  orçamento computacional na comparação A × B.
+
+O treinamento do Modelo B terminou e gerou `best.pt` e `last.pt`. A validação
+comparativa final A × B não foi concluída porque o Colab bloqueou novas conexões
+com GPU após o consumo da cota. Portanto, esta entrega **não declara um modelo
+vencedor** e não apresenta números de validação ou teste que não tenham sido
+medidos. O checkpoint A continua na aplicação por ser o último modelo com
+comportamento funcional verificado na demonstração local.
+
+### Entregas concluídas na E3
+
+- aplicação Gradio local para imagens JPG e PNG;
+- limiar de confiança ajustável entre `0,10` e `0,90`;
+- caixas, classes e confianças desenhadas sobre a imagem;
+- alertas separados para fumaça, fogo, ambos ou nenhuma indicação;
+- exportação da imagem anotada e de um CSV, sem histórico automático;
+- fallback de inferência entre GPU e CPU;
+- auditoria ampliada de rótulos, IDs e duplicatas entre partições;
+- geração de manifesto SHA-256 e exemplos anotados por categoria;
+- avaliação por presença na imagem implementada para uso quando houver recurso
+  computacional disponível;
+- notebook reproduzível e retomável para os experimentos A e B;
+- **18 testes automatizados aprovados** para aplicação, auditoria e métricas.
+
+### Limitações registradas
+
+- a equivalência dos IDs do espelho Kaggle com as listas oficiais ainda precisa
+  ser concluída;
+- a comparação formal A × B na validação completa permanece pendente;
+- o conjunto de teste não foi reutilizado para escolher o modelo;
+- FireNet, SmokeNet e segmentação U-Net permanecem como extensões futuras;
+- o sistema é acadêmico e não substitui sensores ou protocolos de emergência.
+
+O protocolo detalhado está em
+[`docs/e3_experimentos.md`](docs/e3_experimentos.md), o registro cronológico em
+[`docs/experimentos.md`](docs/experimentos.md) e um roteiro para apresentação em
+[`docs/apresentacao_e3.md`](docs/apresentacao_e3.md).
+
 ## Aplicação local — E3
 
 A aplicação Gradio recebe uma imagem JPG ou PNG, executa o checkpoint adaptado, desenha as caixas detectadas e apresenta um alerta para revisão humana. Também exibe a confiança, as coordenadas, a latência e permite baixar a imagem anotada e o CSV da análise atual. Nenhum histórico é mantido.
@@ -66,6 +114,7 @@ smoak-detector-ia/
 │   ├── decisoes.md                  # decisões técnicas do projeto
 │   ├── e2_dados_baseline.md         # protocolo reproduzível da E2
 │   ├── e3_experimentos.md            # protocolo controlado da E3
+│   ├── apresentacao_e3.md            # roteiro e limites da apresentação
 │   ├── experimentos.md              # métricas, tempos e obstáculos
 │   └── relatorio.md                 # conteúdo-fonte do relatório da entrega
 ├── notebooks/
@@ -98,7 +147,7 @@ Imagens do dataset, pesos e checkpoints não aparecem nessa árvore porque perma
 
 O pipeline foi executado no Google Colab com GPU Tesla T4. Foram usadas **3.000 imagens de treino**, 3.099 de validação e 4.306 de teste. O baseline congelado obteve **mAP@0.5 de 0,322** e o fine-tuning inicial obteve **0,204**. Esses valores são resultados medidos de uma execução curta de 3 épocas e não representam o treinamento final do projeto.
 
-## O que foi entregue
+## Base herdada da E2
 
 - pipeline reproduzível de limpeza, auditoria e preparação do D-Fire;
 - registro da origem, estrutura e limitações dos dados;
@@ -213,7 +262,13 @@ Obstáculos ainda abertos:
 
 ## Como executar no Google Colab
 
-1. Abra [`notebooks/e2_dados_baseline.ipynb`](notebooks/e2_dados_baseline.ipynb) no Google Colab.
+Para reproduzir a E3, use
+[`notebooks/e3_experimentos_controlados.ipynb`](notebooks/e3_experimentos_controlados.ipynb).
+O notebook contém células alternativas de início e retomada; não use
+**Executar tudo**. Para reproduzir especificamente os resultados históricos da
+E2, use [`notebooks/e2_dados_baseline.ipynb`](notebooks/e2_dados_baseline.ipynb).
+
+1. Abra o notebook desejado no Google Colab.
 2. Selecione um ambiente com GPU em **Runtime > Change runtime type > GPU**.
 3. Execute as células na ordem. O notebook clona o YOLOv7, fixa o commit usado na E2, instala as dependências, prepara os dados e chama os scripts versionados neste repositório.
 4. Copie os artefatos desejados para armazenamento persistente antes de encerrar a sessão, pois `/content` é temporário.

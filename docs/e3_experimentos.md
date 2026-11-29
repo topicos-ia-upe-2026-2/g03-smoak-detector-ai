@@ -55,10 +55,29 @@ O relatório por imagem contém AP, precisão, recall, F1 e percentual de imagen
 negativas que geraram alerta. Essas métricas não devem ser chamadas de mAP de
 localização.
 
+### Situação no fechamento da entrega
+
+- Modelo A: treinamento de dez épocas com `freeze=50` concluído e checkpoint
+  integrado à aplicação;
+- Modelo B: treinamento de dez épocas com `freeze=0`, `seed=42`, concluído e
+  checkpoint persistido no Google Drive;
+- Modelo C: não executado por decisão de escopo;
+- comparação A × B: preparada no notebook, mas não concluída porque o Colab
+  bloqueou novas sessões de GPU após o término do treinamento B;
+- teste final: não executado, pois nenhum modelo foi selecionado pela validação.
+
+Os checkpoints finais do YOLOv7 têm o otimizador e o histórico interno
+removidos pelo procedimento `strip_optimizer`. Por isso, o arquivo exportado do
+Modelo A não permite recuperar retrospectivamente suas métricas de treinamento.
+Nenhuma métrica foi estimada ou reconstruída para preencher essa ausência.
+
+Para a demonstração, a aplicação permanece no Modelo A. Isso é uma decisão de
+continuidade operacional, não uma afirmação de superioridade sobre o Modelo B.
+
 ## Repetições
 
-Depois da primeira rodada, as duas melhores configurações devem ser repetidas
-com sementes 42, 43 e 44. Reportar média e desvio-padrão. O notebook altera de
+Em uma continuação, A e B devem ser repetidos com sementes 42, 43 e 44 e
+reportados com média e desvio-padrão. O notebook altera de
 forma explícita a semente fixa do YOLOv7 e registra o valor na configuração de
 cada execução.
 
