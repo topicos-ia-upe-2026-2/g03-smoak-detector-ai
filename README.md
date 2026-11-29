@@ -65,11 +65,13 @@ smoak-detector-ia/
 ├── docs/
 │   ├── decisoes.md                  # decisões técnicas do projeto
 │   ├── e2_dados_baseline.md         # protocolo reproduzível da E2
+│   ├── e3_experimentos.md            # protocolo controlado da E3
 │   ├── experimentos.md              # métricas, tempos e obstáculos
 │   └── relatorio.md                 # conteúdo-fonte do relatório da entrega
 ├── notebooks/
 │   ├── e2_dados_baseline.ipynb      # execução inicial no Google Colab
-│   └── e3_treinamento_completo.ipynb # treinamento completo e retomável
+│   ├── e3_treinamento_completo.ipynb # treinamento completo e retomável
+│   └── e3_experimentos_controlados.ipynb # auditoria, comparação e teste final
 ├── output/
 │   └── pdf/
 │       └── relatorio_e2_smoak_detector.pdf
@@ -82,6 +84,7 @@ smoak-detector-ia/
 │   │   └── sitecustomize.py         # compatibilidade com o Colab atual
 │   ├── clean_dfire.py               # limpeza das anotações
 │   ├── create_dfire_subset.py       # seleção estratificada de 3.000 imagens
+│   ├── evaluate_image_level.py      # presença e falsos alertas por imagem
 │   ├── prepare_dfire.py             # auditoria e geração do dfire.yaml
 │   └── run_baseline.py              # baseline, fine-tuning e avaliação
 ├── CONTRIBUTING.md
@@ -226,6 +229,8 @@ As dependências diretas dos scripts estão em [`requirements.txt`](requirements
 - **Baseline e fine-tuning inicial:** [`src/run_baseline.py`](src/run_baseline.py)
 - **Compatibilidade com o Colab atual:** [`src/yolov7_compat/sitecustomize.py`](src/yolov7_compat/sitecustomize.py)
 - **Notebook de execução:** [`notebooks/e2_dados_baseline.ipynb`](notebooks/e2_dados_baseline.ipynb)
+- **Experimentos controlados da E3:** [`notebooks/e3_experimentos_controlados.ipynb`](notebooks/e3_experimentos_controlados.ipynb)
+- **Protocolo da E3:** [`docs/e3_experimentos.md`](docs/e3_experimentos.md)
 - **Protocolo de dados e avaliação:** [`docs/e2_dados_baseline.md`](docs/e2_dados_baseline.md)
 - **Métricas e registro das execuções:** [`docs/experimentos.md`](docs/experimentos.md)
 - **Relatório resumido:** [`output/pdf/relatorio_e2_smoak_detector.pdf`](output/pdf/relatorio_e2_smoak_detector.pdf)

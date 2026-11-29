@@ -9,7 +9,6 @@ import shutil
 from collections import Counter
 from pathlib import Path
 
-
 EXTENSIONS = {".jpg", ".jpeg", ".png"}
 
 
@@ -37,6 +36,18 @@ def allocate(counts, total):
     return result
 
 
+def select_records(groups, total, seed):
+    """Seleciona registros de forma estratificada e determinística."""
+    quotas = allocate({key: len(value) for key, value in groups.items()}, total)
+    rng = random.Random(seed)
+    selected = []
+    for key in sorted(groups):
+        candidates = groups[key][:]
+        rng.shuffle(candidates)
+        selected.extend((key, *item) for item in candidates[:quotas[key]])
+    return sorted(selected, key=lambda item: item[3].as_posix())
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, required=True, help="Dados limpos com train/val/test")
@@ -60,14 +71,7 @@ def main():
         if not label.is_file():
             parser.error(f"rótulo ausente: {label}")
         groups.setdefault(category(label), []).append((image, label, relative))
-    quotas = allocate({key: len(value) for key, value in groups.items()}, args.size)
-    rng = random.Random(args.seed)
-    selected = []
-    for key in sorted(groups):
-        candidates = groups[key][:]
-        rng.shuffle(candidates)
-        selected.extend((key, *item) for item in candidates[:quotas[key]])
-    selected.sort(key=lambda item: item[3].as_posix())
+    selected = select_records(groups, args.size, args.seed)
     rows = []
     for key, image, label, relative in selected:
         target_image = output / "train" / "images" / relative

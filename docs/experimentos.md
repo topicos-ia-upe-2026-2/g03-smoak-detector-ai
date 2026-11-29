@@ -41,3 +41,30 @@ Configuração inicial fixada para a E2: 3.000 imagens de treino selecionadas de
 - Risco de dados: falta confrontar as partições do espelho Kaggle com as listas oficiais e concluir a confirmação visual do mapeamento numérico das classes.
 - Plano para a E3: confirmar as listas oficiais e a ordem das classes; preservar o teste; ajustar taxa de aprendizado e aquecimento para transferência; experimentar liberação gradual de camadas; aumentar o número de épocas com early stopping baseado na validação; repetir com pelo menos três seeds; medir falsos alertas em negativos e analisar exemplos de falso positivo e falso negativo.
 - Artefatos temporários do Colab: `/content/e2_artifacts/e2_3000_finetune`. Antes de encerrar a sessão, checkpoints podem ser copiados para armazenamento persistente respeitando a licença; eles permanecem fora do Git.
+
+## E3 — experimentos controlados
+
+Protocolo: [e3_experimentos.md](e3_experimentos.md). Execução:
+[`e3_experimentos_controlados.ipynb`](../notebooks/e3_experimentos_controlados.ipynb).
+
+Situação antes das novas execuções:
+
+- o checkpoint `full_baseline_v1/dfire-baseline-full` representa dez épocas
+  com `freeze=50` e será preservado como Experimento A;
+- os Experimentos B (`freeze=0`) e C (descongelamento gradual) usarão o mesmo
+  conjunto completo de treino, resolução, batch, pesos oficiais e orçamento de
+  dez épocas;
+- o notebook executará primeiro `--task val`, escolherá os limiares por F1 e
+  somente então permitirá `--task test` para o modelo selecionado;
+- a avaliação por imagem registrará AP, precisão, recall, F1 e taxa de alerta
+  em negativos separadamente para fumaça e fogo;
+- a auditoria, configurações, checkpoints e resultados serão persistidos no
+  Google Drive.
+
+Preencher após a primeira rodada:
+
+| Experimento | Semente | mAP@0.5 | mAP@0.5:0.95 | F1 fumaça | F1 fogo | Alerta em negativos | Observações |
+|---|---:|---:|---:|---:|---:|---:|---|
+| baseline_freeze50 | preservada | pendente | pendente | pendente | pendente | pendente | 10 épocas, freeze=50 |
+| finetuning_freeze0 | 42 | pendente | pendente | pendente | pendente | pendente | 10 épocas, freeze=0 |
+| gradual | 42 | pendente | pendente | pendente | pendente | pendente | 5 épocas freeze=50 + 5 freeze=0 |
