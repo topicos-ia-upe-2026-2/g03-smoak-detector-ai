@@ -67,4 +67,4 @@ Preencher após a primeira rodada:
 |---|---:|---:|---:|---:|---:|---:|---|
 | baseline_freeze50 | preservada | pendente | pendente | pendente | pendente | pendente | 10 épocas, freeze=50 |
 | finetuning_freeze0 | 42 | pendente | pendente | pendente | pendente | pendente | 10 épocas, freeze=0 |
-| gradual | 42 | pendente | pendente | pendente | pendente | pendente | 5 épocas freeze=50 + 5 freeze=0 |
+| gradual | 42 | não será executado nesta entrega | — | — | — | — | experimento opcional, adiado |

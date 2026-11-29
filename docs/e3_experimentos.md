@@ -3,8 +3,9 @@
 ## Objetivo
 
 Confirmar, em condições controladas, o efeito do congelamento de camadas no
-YOLOv7 e separar a avaliação de localização por caixas da avaliação de presença
-de fumaça e fogo por imagem.
+YOLOv7 comparando o modelo A (`freeze=50`) com o modelo B (`freeze=0`) e separar
+a avaliação de localização por caixas da avaliação de presença de fumaça e
+fogo por imagem. O descongelamento gradual fica como experimento opcional.
 
 ## Integridade dos dados
 
@@ -33,10 +34,10 @@ configurações comparadas.
 |---|---|---:|---:|---:|
 | baseline_freeze50 | yolov7_training.pt | 10 | 50 | execução preservada |
 | finetuning_freeze0 | yolov7_training.pt | 10 | 0 | 42 |
-| gradual, fase 1 | yolov7_training.pt | 5 | 50 | 42 |
-| gradual, fase 2 | melhor peso da fase 1 | 5 | 0 | 42 |
+| gradual, fase 1 (opcional) | yolov7_training.pt | 5 | 50 | 42 |
+| gradual, fase 2 (opcional) | melhor peso da fase 1 | 5 | 0 | 42 |
 
-O gradual possui dez épocas no total. A segunda fase é uma nova execução,
+Se for executado futuramente, o gradual possui dez épocas no total. A segunda fase é uma nova execução,
 inicializada pelo melhor checkpoint da primeira, porque `--resume` preservaria
 a configuração anterior de congelamento.
 
