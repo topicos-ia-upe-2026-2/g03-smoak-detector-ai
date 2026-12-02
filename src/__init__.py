@@ -1,0 +1,1 @@
+"""Smoak Detector AI."""

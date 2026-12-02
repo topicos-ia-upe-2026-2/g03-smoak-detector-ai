@@ -41,3 +41,31 @@ Configuração inicial fixada para a E2: 3.000 imagens de treino selecionadas de
 - Risco de dados: falta confrontar as partições do espelho Kaggle com as listas oficiais e concluir a confirmação visual do mapeamento numérico das classes.
 - Plano para a E3: confirmar as listas oficiais e a ordem das classes; preservar o teste; ajustar taxa de aprendizado e aquecimento para transferência; experimentar liberação gradual de camadas; aumentar o número de épocas com early stopping baseado na validação; repetir com pelo menos três seeds; medir falsos alertas em negativos e analisar exemplos de falso positivo e falso negativo.
 - Artefatos temporários do Colab: `/content/e2_artifacts/e2_3000_finetune`. Antes de encerrar a sessão, checkpoints podem ser copiados para armazenamento persistente respeitando a licença; eles permanecem fora do Git.
+
+## E3 — experimentos controlados
+
+Protocolo: [e3_experimentos.md](e3_experimentos.md). Execução:
+[`e3_experimentos_controlados.ipynb`](../notebooks/e3_experimentos_controlados.ipynb).
+
+Situação no fechamento da E3:
+
+- o checkpoint `full_baseline_v1/dfire-baseline-full` representa dez épocas
+  com `freeze=50` e será preservado como Experimento A;
+- o Experimento B (`freeze=0`, `seed=42`) concluiu dez épocas com o mesmo
+  conjunto completo de treino, resolução, batch e pesos iniciais do A;
+- o Experimento C foi retirado do escopo;
+- o notebook foi preparado para executar primeiro `--task val`, escolher os
+  limiares por F1 e somente então permitir `--task test`;
+- a avaliação por imagem registrará AP, precisão, recall, F1 e taxa de alerta
+  em negativos separadamente para fumaça e fogo;
+- a auditoria, as configurações e os checkpoints foram persistidos no Drive;
+- a validação A × B não terminou por indisponibilidade de GPU após o treinamento
+  do B, portanto não há vencedor declarado e o teste final não foi executado.
+
+Preencher após a primeira rodada:
+
+| Experimento | Semente | mAP@0.5 | mAP@0.5:0.95 | F1 fumaça | F1 fogo | Alerta em negativos | Observações |
+|---|---:|---:|---:|---:|---:|---:|---|
+| baseline_freeze50 | preservada | não medido na E3 | não medido na E3 | não medido | não medido | não medido | 10 épocas, freeze=50; usado no app |
+| finetuning_freeze0 | 42 | não medido na E3 | não medido na E3 | não medido | não medido | não medido | 10 épocas concluídas; checkpoint no Drive |
+| gradual | 42 | não será executado nesta entrega | — | — | — | — | experimento opcional, adiado |

@@ -1,175 +1,213 @@
-# E2 — Dados preparados e primeira adaptação
+# Smoak Detector AI — Delivery E3
 
-Esta branch reúne somente a segunda entrega do **Smoak Detector AI**: preparação dos dados, baseline comparável, fine-tuning inicial e registro dos primeiros resultados e obstáculos.
+Protótipo acadêmico para detecção visual de indícios de **fumaça** e **fogo** em
+imagens. O projeto usa YOLOv7 para localização por caixas e oferece uma
+aplicação web local em Gradio para demonstração.
 
-## Estrutura atual do projeto
+## Estado atual
 
-```text
-smoak-detector-ia/
-├── data/
-│   └── README.md                    # origem, licença e organização do D-Fire
-├── docs/
-│   ├── decisoes.md                  # decisões técnicas do projeto
-│   ├── e2_dados_baseline.md         # protocolo reproduzível da E2
-│   ├── experimentos.md              # métricas, tempos e obstáculos
-│   └── relatorio.md                 # conteúdo-fonte do relatório da entrega
-├── notebooks/
-│   └── e2_dados_baseline.ipynb      # execução completa no Google Colab
-├── output/
-│   └── pdf/
-│       └── relatorio_e2_smoak_detector.pdf
-├── src/
-│   ├── yolov7_compat/
-│   │   └── sitecustomize.py         # compatibilidade com o Colab atual
-│   ├── clean_dfire.py               # limpeza das anotações
-│   ├── create_dfire_subset.py       # seleção estratificada de 3.000 imagens
-│   ├── prepare_dfire.py             # auditoria e geração do dfire.yaml
-│   └── run_baseline.py              # baseline, fine-tuning e avaliação
-├── CONTRIBUTING.md
-├── requirements.txt                 # dependências diretas do projeto
-├── requirements-colab.txt           # dependências adicionais de treinamento
-└── README.md                         # resumo da entrega E2
+A E3 transformou o pipeline experimental da entrega anterior em uma aplicação
+local utilizável e ampliou o treinamento para toda a partição de treino do
+D-Fire.
+
+- **Modelo A:** YOLOv7, 10 épocas e `freeze=50`. É o modelo atualmente usado
+  pela aplicação Gradio.
+- **Modelo B:** YOLOv7, 10 épocas, `freeze=0` e `seed=42`. O treinamento foi
+  concluído e o checkpoint está preservado no Google Drive.
+- **Modelo C gradual:** retirado do escopo desta entrega.
+
+A comparação final A × B não foi concluída porque o Colab bloqueou novas
+sessões de GPU após o treinamento do B. Por isso, o projeto não declara um
+vencedor nem apresenta métricas que não tenham sido medidas. A aplicação
+permanece no Modelo A por continuidade da demonstração, não por comprovação de
+superioridade sobre o B.
+
+## Aplicação entregue
+
+A interface recebe uma imagem JPG ou PNG e apresenta:
+
+- limiar de confiança ajustável entre `0,10` e `0,90`;
+- caixas, classes e confiança das detecções;
+- alertas para fumaça, fogo, ambos ou nenhuma indicação;
+- tempo de inferência e dispositivo utilizado;
+- download da imagem anotada e do CSV da análise;
+- execução em GPU quando disponível e fallback para CPU;
+- ausência de histórico automático ou banco de dados.
+
+O sistema é um apoio experimental à triagem visual. Ele não substitui sensores
+certificados, equipes de emergência ou protocolos de segurança.
+
+## Executar a aplicação local
+
+### Pré-requisitos
+
+- Python 3.12;
+- Git;
+- checkpoint A em `weights/smoak_detector_best.pt`;
+- GPU NVIDIA opcional.
+
+O Python 3.14 deve ser evitado neste projeto porque apresentou
+incompatibilidade com a versão utilizada do Gradio.
+
+### Instalação no Windows
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
 ```
 
-Imagens do dataset, pesos e checkpoints não aparecem nessa árvore porque permanecem fora do Git. Eles são obtidos ou gerados durante a execução no Colab.
+Instale `torch` e `torchvision` conforme a opção CPU ou CUDA indicada pelo
+[seletor oficial do PyTorch](https://pytorch.org/get-started/locally/). Depois:
 
-O pipeline foi executado no Google Colab com GPU Tesla T4. Foram usadas **3.000 imagens de treino**, 3.099 de validação e 4.306 de teste. O baseline congelado obteve **mAP@0.5 de 0,322** e o fine-tuning inicial obteve **0,204**. Esses valores são resultados medidos de uma execução curta de 3 épocas e não representam o treinamento final do projeto.
+```powershell
+python -m pip install -r requirements-app.txt
+python scripts/setup_yolov7.py
+```
 
-## O que foi entregue
+O script prepara o YOLOv7 no commit usado nos experimentos:
 
-- pipeline reproduzível de limpeza, auditoria e preparação do D-Fire;
-- registro da origem, estrutura e limitações dos dados;
-- seleção estratificada e determinística de 3.000 imagens de treino;
-- baseline YOLOv7 com parte da rede congelada;
-- fine-tuning inicial com todas as camadas liberadas;
-- avaliação nas mesmas partições e condições;
-- métricas, tempos, limitações e plano de correção para a próxima etapa;
-- notebook pronto para execução no Google Colab;
-- relatório resumido em PDF.
+```text
+a207844b1ce82d204ab36d87d496728d3d2348e7
+```
+
+### Iniciar
+
+```powershell
+python app.py
+```
+
+O navegador abrirá a aplicação local. Na primeira análise, o carregamento do
+checkpoint pode levar alguns segundos.
 
 ## Dados
 
-Foi utilizado o conjunto **D-Fire**, com duas classes: fumaça e fogo. A execução testada obteve os arquivos pelo espelho Kaggle indicado pelo fornecedor do dataset. A equivalência exata das partições desse espelho com as listas oficiais ainda precisa ser confirmada.
+Foi utilizado o D-Fire com duas classes:
 
-A auditoria inicial encontrou:
+```text
+0 = fumaça
+1 = fogo
+```
 
-| Indicador | Resultado |
-|---|---:|
-| Imagens nas três partições | 21.527 |
-| Caixas inválidas | 397 |
-| Caixas que ultrapassavam os limites | 379 |
-| Caixas com área zero | 18 |
+Distribuição usada na E3:
 
-A limpeza preservou os arquivos originais e criou uma cópia derivada. As 379 caixas foram recortadas aos limites e as 18 caixas sem área foram removidas. A auditoria final terminou sem erros, com **26.539 caixas válidas**: 11.854 de fumaça e 14.685 de fogo.
+| Partição | Imagens | Uso |
+|---|---:|---|
+| Treino | 14.122 | ajuste dos modelos A e B |
+| Validação | 3.099 | escolha de configuração e limiar |
+| Teste | 4.306 | avaliação final preservada |
+| **Total** | **21.527** | — |
 
-Para a execução inicial foi criado um subconjunto de treino com `seed=42` e estratificação por presença de classes:
+A preparação identificou 397 caixas inválidas: 379 ultrapassavam os limites da
+imagem e 18 possuíam área zero. Após a limpeza, permaneceram 26.539 caixas
+válidas: 11.854 de fumaça e 14.685 de fogo.
 
-| Categoria da imagem | Quantidade | Participação no treino |
-|---|---:|---:|
-| Sem ocorrência | 1.372 | 45,7% |
-| Somente fumaça | 815 | 27,2% |
-| Somente fogo | 163 | 5,4% |
-| Fumaça e fogo | 650 | 21,7% |
-| **Total** | **3.000** | **100%** |
+A auditoria da E3 também verifica:
 
-A validação completa, com 3.099 imagens, e o teste completo, com 4.306 imagens, foram preservados nas duas execuções.
+- classes e coordenadas YOLO;
+- rótulos ausentes ou sem imagem;
+- IDs repetidos;
+- hashes SHA-256 e duplicatas entre partições;
+- seleção reproduzível por semente;
+- exemplos anotados de fumaça, fogo, ambos e negativos.
 
-## Baseline
+A equivalência completa dos IDs do espelho Kaggle com as listas oficiais do
+D-Fire continua registrada como pendência.
 
-O baseline permite comparar a primeira adaptação com uma referência nas mesmas condições. A configuração utilizada foi:
+## Experimentos da E3
 
-| Parâmetro | Valor |
-|---|---|
-| Modelo | YOLOv7 P5 |
-| Pesos iniciais | `yolov7_training.pt` oficial |
-| Commit do YOLOv7 | `a207844b1ce82d204ab36d87d496728d3d2348e7` |
-| Classes | Fumaça e fogo |
-| Camadas congeladas | 50 (`freeze=50`) |
-| Imagens de treino | 3.000 |
-| Épocas | 3 |
-| Resolução | 640 × 640 px |
-| Batch | 8 |
-| Hiperparâmetros | `hyp.scratch.custom.yaml` |
-| Avaliação | Teste preservado com 4.306 imagens |
+| Configuração | Modelo A | Modelo B |
+|---|---|---|
+| Arquitetura | YOLOv7 P5 | YOLOv7 P5 |
+| Pesos iniciais | `yolov7_training.pt` | `yolov7_training.pt` |
+| Imagens de treino | 14.122 | 14.122 |
+| Épocas | 10 | 10 |
+| Resolução | 640 × 640 | 640 × 640 |
+| Batch | 8 | 8 |
+| Camadas congeladas | 50 | 0 |
+| Semente controlada | execução preservada | 42 |
+| Situação | usado no Gradio | treinamento concluído |
 
-Resultados do baseline no teste:
+O notebook está preparado para validar A e B, escolher limiares por F1 na
+validação e executar o teste apenas no modelo selecionado. Essa etapa não foi
+concluída nesta entrega por indisponibilidade de GPU.
 
-| Métrica | Resultado |
-|---|---:|
-| Precisão | **0,399** |
-| Recall | **0,378** |
-| mAP@0.5 geral | **0,322** |
-| mAP@0.5:0.95 geral | **0,128** |
-| mAP@0.5 de fumaça | **0,371** |
-| mAP@0.5 de fogo | **0,273** |
-| Tempo de treino | **620,4 s** |
-| Tempo de teste | **96,3 s** |
+Os resultados da E2 (`mAP@0.5` de 0,322 para `freeze=50` e 0,204 para
+`freeze=0`) pertencem a execuções curtas de três épocas com somente 3.000
+imagens de treino. Eles motivaram a E3, mas não são apresentados como métricas
+dos modelos atuais de dez épocas.
 
-## Fine-tuning inicial
+## Google Colab
 
-O fine-tuning da E2 foi propositalmente curto. Seu objetivo foi comprovar o funcionamento completo do método, e não obter o melhor modelo possível.
+O notebook principal da entrega é:
 
-A execução manteve os mesmos dados, pesos, resolução, batch, hiperparâmetros e avaliação do baseline, mas liberou todas as camadas (`freeze=0`). O treinamento gerou o checkpoint `best.pt` e concluiu a avaliação com código de saída 0.
+[`notebooks/e3_experimentos_controlados.ipynb`](notebooks/e3_experimentos_controlados.ipynb)
 
-Resultados do fine-tuning inicial no teste:
+Ele contém células alternativas para iniciar ou retomar treinamentos. Portanto,
+não use **Executar tudo**. Os checkpoints e resultados são gravados diretamente
+em `MyDrive/smoak-detector-ia` para sobreviver ao encerramento da sessão.
 
-| Métrica | Resultado |
-|---|---:|
-| Precisão | **0,317** |
-| Recall | **0,284** |
-| mAP@0.5 geral | **0,204** |
-| mAP@0.5:0.95 geral | **0,0694** |
-| mAP@0.5 de fumaça | **0,226** |
-| mAP@0.5 de fogo | **0,183** |
-| Tempo de treino | **771,5 s** |
-| Tempo de teste | **88,9 s** |
+O notebook anterior,
+[`notebooks/e3_treinamento_completo.ipynb`](notebooks/e3_treinamento_completo.ipynb),
+é mantido como registro da geração do Modelo A.
 
-## Resultados e obstáculos
+## Testes
 
-O pipeline completo foi validado: aquisição, limpeza, auditoria, seleção das 3.000 imagens, treinamento, validação, geração do `best.pt` e teste foram concluídos na Tesla T4.
+```powershell
+python -m unittest discover -s tests -v
+```
 
-| Métrica | Baseline | Fine-tuning inicial | Variação |
-|---|---:|---:|---:|
-| Precisão | 0,399 | 0,317 | -0,082 |
-| Recall | 0,378 | 0,284 | -0,094 |
-| mAP@0.5 | 0,322 | 0,204 | -0,118 |
-| mAP@0.5:0.95 | 0,128 | 0,0694 | -0,0586 |
-| Tempo de treino | 620,4 s | 771,5 s | +24,4% |
+O projeto possui **18 testes automatizados** cobrindo:
 
-O fine-tuning inicial ficou abaixo do baseline. Isso não foi tratado como falha de execução. A hipótese registrada é que liberar toda a rede por apenas 3 épocas, usando aquecimento e hiperparâmetros voltados a treinos mais longos, não deu tempo para o modelo estabilizar.
+- estados de alerta;
+- normalização, anotação e CSV;
+- classes e caixas inválidas;
+- duplicatas entre partições;
+- comparação de listas de IDs;
+- seleção estratificada reproduzível;
+- métricas de presença por imagem.
 
-Obstáculos ainda abertos:
+## Estrutura principal
 
-- confirmar as partições do espelho Kaggle contra as listas oficiais do D-Fire;
-- concluir a confirmação visual da correspondência numérica entre IDs e classes;
-- ajustar taxa de aprendizado e aquecimento para transferência curta;
-- experimentar liberação gradual de camadas;
-- treinar por mais épocas com seleção pela validação e early stopping;
-- repetir o experimento com mais seeds;
-- analisar falsos positivos, falsos negativos e falsos alertas em imagens negativas.
+```text
+smoak-detector-ia/
+├── app.py
+├── weights/
+│   └── smoak_detector_best.pt       # Modelo A, fora do Git
+├── notebooks/
+│   ├── e3_experimentos_controlados.ipynb
+│   └── e3_treinamento_completo.ipynb
+├── src/
+│   ├── alert_service.py
+│   ├── detector.py
+│   ├── image_processing.py
+│   ├── prepare_dfire.py
+│   └── evaluate_image_level.py
+├── tests/
+├── docs/
+├── requirements-app.txt
+└── requirements-colab.txt
+```
 
-## Como executar no Google Colab
+Imagens do dataset, pesos e checkpoints não são versionados por causa do
+tamanho. O código, as configurações e os caminhos necessários para reproduzir
+as execuções permanecem no repositório.
 
-1. Abra [`notebooks/e2_dados_baseline.ipynb`](notebooks/e2_dados_baseline.ipynb) no Google Colab.
-2. Selecione um ambiente com GPU em **Runtime > Change runtime type > GPU**.
-3. Execute as células na ordem. O notebook clona o YOLOv7, fixa o commit usado na E2, instala as dependências, prepara os dados e chama os scripts versionados neste repositório.
-4. Copie os artefatos desejados para armazenamento persistente antes de encerrar a sessão, pois `/content` é temporário.
+## Documentação
 
-As dependências diretas dos scripts estão em [`requirements.txt`](requirements.txt). As dependências adicionais de treinamento estão em [`requirements-colab.txt`](requirements-colab.txt). Torch, torchvision, NumPy e Protobuf são mantidos nas versões fornecidas pelo Colab para preservar a compatibilidade entre Python, CUDA e GPU.
+- [Protocolo e situação dos experimentos da E3](docs/e3_experimentos.md)
+- [Registro cronológico dos experimentos](docs/experimentos.md)
+- [Roteiro para apresentação da E3](docs/apresentacao_e3.md)
+- [Decisões técnicas](docs/decisoes.md)
+- [Documentação histórica da E2](docs/e2_dados_baseline.md)
+- [Relatório PDF da E2](output/pdf/relatorio_e2_smoak_detector.pdf)
 
-## Onde encontrar cada parte da E2
+## Próximos passos
 
-- **Dados, origem, licença e estrutura:** [`data/README.md`](data/README.md)
-- **Limpeza das anotações:** [`src/clean_dfire.py`](src/clean_dfire.py)
-- **Auditoria e geração do `dfire.yaml`:** [`src/prepare_dfire.py`](src/prepare_dfire.py)
-- **Seleção estratificada das 3.000 imagens:** [`src/create_dfire_subset.py`](src/create_dfire_subset.py)
-- **Baseline e fine-tuning inicial:** [`src/run_baseline.py`](src/run_baseline.py)
-- **Compatibilidade com o Colab atual:** [`src/yolov7_compat/sitecustomize.py`](src/yolov7_compat/sitecustomize.py)
-- **Notebook de execução:** [`notebooks/e2_dados_baseline.ipynb`](notebooks/e2_dados_baseline.ipynb)
-- **Protocolo de dados e avaliação:** [`docs/e2_dados_baseline.md`](docs/e2_dados_baseline.md)
-- **Métricas e registro das execuções:** [`docs/experimentos.md`](docs/experimentos.md)
-- **Relatório resumido:** [`output/pdf/relatorio_e2_smoak_detector.pdf`](output/pdf/relatorio_e2_smoak_detector.pdf)
-
-## Observação sobre arquivos grandes
-
-As imagens do D-Fire, os pesos oficiais e os checkpoints gerados não são versionados no Git por causa do tamanho e das condições de redistribuição. O notebook registra os caminhos dos artefatos temporários e todo o código necessário para reproduzi-los permanece nesta branch.
+1. concluir a validação completa A × B;
+2. escolher o limiar na validação;
+3. executar o teste uma única vez no modelo vencedor;
+4. repetir A e B com três sementes e reportar média e desvio-padrão;
+5. analisar falsos positivos e falsos negativos;
+6. testar FireNet para presença de fogo e uma variante RGB de SmokeNet;
+7. considerar U-Net somente com máscaras revisadas manualmente.
