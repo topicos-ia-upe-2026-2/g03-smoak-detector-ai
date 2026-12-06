@@ -30,7 +30,10 @@ localização por caixas; por isso, permanece como o modelo da aplicação.
   Drive como leitura pública por link; download automático e integridade por
   SHA-256 validados em [`docs/e4_item_1_2.md`](docs/e4_item_1_2.md).
 - [ ] **1.3 — Checklist obrigatório:** produzir painéis de acertos e erros,
-  exemplos licenciados e validação com representantes do público-alvo.
+  exemplos licenciados e validação com representantes do público-alvo. A
+  infraestrutura e os exemplos estão preparados; painéis e testes reais estão
+  acompanhados em [`docs/e4_item_1_3.md`](docs/e4_item_1_3.md). A tag local
+  `e3` aponta para o commit final da entrega anterior (`1be20ac`).
 - [ ] **2.1 — Evidências e controle de versão:** preservar notebooks
   executados e logs finais e concluir o versionamento dos artefatos exigidos.
 

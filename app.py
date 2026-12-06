@@ -28,6 +28,13 @@ from src.weights import WeightDownloadError, ensure_model
 ROOT = Path(__file__).resolve().parent
 WEIGHTS = ROOT / "weights" / "smoak_detector_best.pt"
 YOLOV7 = ROOT / "third_party" / "yolov7"
+EXAMPLES_DIR = ROOT / "examples"
+EXAMPLE_IMAGES = (
+    EXAMPLES_DIR / "fire_smoke_cc0.jpg",
+    EXAMPLES_DIR / "forest_fire_cc0.png",
+    EXAMPLES_DIR / "distant_smoke_cc0.jpg",
+    EXAMPLES_DIR / "forest_fog_public_domain.jpg",
+)
 SESSION_DIR = Path(tempfile.mkdtemp(prefix="smoak-detector-"))
 atexit.register(lambda: shutil.rmtree(SESSION_DIR, ignore_errors=True))
 LOGGER = logging.getLogger(__name__)
@@ -144,6 +151,11 @@ def build_app() -> gr.Blocks:
                     label="Limiar de confiança",
                 )
                 analyze_button = gr.Button("Analisar imagem", variant="primary")
+                gr.Examples(
+                    examples=[[str(path), 0.25] for path in EXAMPLE_IMAGES],
+                    inputs=[input_image, threshold],
+                    label="Exemplos com licença verificada",
+                )
             with gr.Column():
                 output_image = gr.Image(label="Resultado anotado", interactive=False)
                 alert_output = gr.HTML(
