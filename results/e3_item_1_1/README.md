@@ -29,9 +29,11 @@ na aplicação passa a ser sustentada pelos resultados de validação e teste.
 | B | fumaça | 0,683 | 0,621 | 0,667 | 0,354 |
 | B | fogo | 0,606 | 0,588 | 0,622 | 0,299 |
 
-Os arquivos `summary.csv`, `summary.json`, `run_config.json` e os quatro
-relatórios em `metrics/` são versionáveis. O ZIP completo, com logs e
-predições, permanece no Google Drive por conter milhares de arquivos.
+Os arquivos `summary.csv`, `summary.json`, `run_config.json`, os oito arquivos
+em `logs/`, os quatro relatórios JSON e os quatro CSVs por imagem em `metrics/`
+são versionados. O ZIP completo permanece no Google Drive porque também contém
+milhares de arquivos de predição YOLO que não são necessários para conferir os
+resultados consolidados.
 
 SHA-256 do ZIP completo `e3_item_1_1_evidencias.zip`:
 

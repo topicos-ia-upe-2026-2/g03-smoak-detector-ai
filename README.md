@@ -37,6 +37,10 @@ localização por caixas; por isso, permanece como o modelo da aplicação.
   commit final da entrega anterior (`1be20ac`).
 - [ ] **2.1 — Evidências e controle de versão:** preservar notebooks
   executados e logs finais e concluir o versionamento dos artefatos exigidos.
+  Logs completos da avaliação, CSVs por imagem e artefatos reais do treinamento
+  B foram recuperados; a ausência das versões executadas dos notebooks e dos
+  arquivos originais de treinamento A está documentada em
+  [`docs/e4_item_2_1.md`](docs/e4_item_2_1.md).
 
 Esta seção será atualizada a cada correção concluída na branch `delivery-e4`.
 

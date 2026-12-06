@@ -1,0 +1,12 @@
+{
+  "run_id": "e3_freeze0_seed42",
+  "run_name": "dfire-freeze0",
+  "weights": "/content/yolov7_training.pt",
+  "epochs": 10,
+  "freeze": 0,
+  "seed": 42,
+  "batch_size": 8,
+  "img_size": 640,
+  "data": "/content/drive/MyDrive/smoak-detector-ia/audits/e3_full_dataset/dfire.yaml",
+  "yolov7_commit": "a207844b1ce82d204ab36d87d496728d3d2348e7"
+}
