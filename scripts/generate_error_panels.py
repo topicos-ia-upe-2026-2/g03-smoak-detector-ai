@@ -8,10 +8,17 @@ import json
 from dataclasses import dataclass
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageOps
+from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 CLASS_NAMES = {0: "fumaça", 1: "fogo"}
 COLORS = {"ground_truth": "#22c55e", "prediction": "#ef4444"}
+
+
+def _font(size: int) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
+    try:
+        return ImageFont.truetype("DejaVuSans.ttf", size)
+    except OSError:
+        return ImageFont.load_default()
 
 
 @dataclass(frozen=True)
@@ -60,12 +67,24 @@ def _read_boxes(path: Path, *, prediction: bool) -> list[tuple[int, float, float
     return boxes
 
 
-def _draw_boxes(image: Image.Image, boxes, *, prediction: bool) -> None:
+def _draw_boxes(
+    image: Image.Image,
+    boxes,
+    *,
+    prediction: bool,
+    selected_class: int | None = None,
+    threshold: float | None = None,
+) -> None:
     draw = ImageDraw.Draw(image)
     width, height = image.size
     color = COLORS["prediction" if prediction else "ground_truth"]
     prefix = "PRED" if prediction else "GT"
+    font = _font(max(12, min(20, width // 45)))
     for class_id, cx, cy, box_width, box_height, confidence in boxes:
+        if selected_class is not None and class_id != selected_class:
+            continue
+        if threshold is not None and (confidence is None or confidence < threshold):
+            continue
         x1 = int((cx - box_width / 2) * width)
         y1 = int((cy - box_height / 2) * height)
         x2 = int((cx + box_width / 2) * width)
@@ -74,8 +93,12 @@ def _draw_boxes(image: Image.Image, boxes, *, prediction: bool) -> None:
         label = f"{prefix} {CLASS_NAMES.get(class_id, class_id)}"
         if confidence is not None:
             label += f" {confidence:.2f}"
-        draw.rectangle((x1, max(0, y1 - 18), x1 + 8 * len(label), y1), fill=color)
-        draw.text((x1 + 2, max(0, y1 - 17)), label, fill="white")
+        text_box = draw.textbbox((0, 0), label, font=font)
+        label_width = text_box[2] - text_box[0] + 6
+        label_height = text_box[3] - text_box[1] + 6
+        label_y = max(0, y1 - label_height)
+        draw.rectangle((x1, label_y, min(width, x1 + label_width), y1), fill=color)
+        draw.text((x1 + 3, label_y + 2), label, fill="white", font=font)
 
 
 def _card(
@@ -83,17 +106,31 @@ def _card(
     label_path: Path,
     prediction_path: Path,
     caption: str,
+    class_id: int,
+    threshold: float,
     card_size: tuple[int, int] = (600, 420),
 ) -> Image.Image:
     source = Image.open(image_path).convert("RGB")
     _draw_boxes(source, _read_boxes(label_path, prediction=False), prediction=False)
-    _draw_boxes(source, _read_boxes(prediction_path, prediction=True), prediction=True)
+    _draw_boxes(
+        source,
+        _read_boxes(prediction_path, prediction=True),
+        prediction=True,
+        selected_class=class_id,
+        threshold=threshold,
+    )
     image_area = ImageOps.contain(source, (card_size[0], card_size[1] - 54))
     card = Image.new("RGB", card_size, "#111827")
     card.paste(image_area, ((card_size[0] - image_area.width) // 2, 0))
     draw = ImageDraw.Draw(card)
-    draw.text((10, card_size[1] - 46), caption, fill="white")
-    draw.text((10, card_size[1] - 25), "GT=verde | predição=vermelho", fill="#cbd5e1")
+    caption_font = _font(15)
+    draw.text((10, card_size[1] - 46), caption, fill="white", font=caption_font)
+    draw.text(
+        (10, card_size[1] - 25),
+        "GT=verde | predição válida=vermelho",
+        fill="#cbd5e1",
+        font=caption_font,
+    )
     return card
 
 
@@ -153,6 +190,8 @@ def generate(args: argparse.Namespace) -> list[dict[str, object]]:
                     labels_dir / relative.with_suffix(".txt"),
                     args.predictions / f"{relative.stem}.txt",
                     f"{relative.name} | escore={score:.3f} | limiar={threshold:.3f}",
+                    category.class_id,
+                    threshold,
                 )
             )
             manifest.append(
@@ -168,7 +207,7 @@ def generate(args: argparse.Namespace) -> list[dict[str, object]]:
 
         panel = Image.new("RGB", (1200, 890), "#030712")
         draw = ImageDraw.Draw(panel)
-        draw.text((20, 12), category.title, fill="white", stroke_width=1)
+        draw.text((20, 10), category.title, fill="white", font=_font(28))
         positions = ((0, 50), (600, 50), (0, 470), (600, 470))
         for card, position in zip(cards, positions, strict=False):
             panel.paste(card, position)

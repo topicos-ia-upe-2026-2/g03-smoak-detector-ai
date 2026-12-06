@@ -41,6 +41,10 @@ O arquivo `panels_manifest.json` registra os nomes, classes, escores e limiares
 das imagens selecionadas. Ao terminar, baixe ou envie a pasta `panels/` para
 que os arquivos sejam incorporados ao repositório.
 
+Os painéis desenham em vermelho somente as caixas da classe analisada cuja
+confiança alcança o limiar escolhido na validação. Caixas abaixo do limiar não
+participam do alerta e, portanto, não são exibidas.
+
 ## Revisão visual obrigatória
 
 O script encontra os erros pela comparação entre rótulo e escore, mas não
