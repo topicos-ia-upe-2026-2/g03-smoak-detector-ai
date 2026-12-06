@@ -29,15 +29,54 @@ localização por caixas; por isso, permanece como o modelo da aplicação.
 - [x] **1.2 — Disponibilização dos checkpoints:** A e B publicados no Google
   Drive como leitura pública por link; download automático e integridade por
   SHA-256 validados em [`docs/e4_item_1_2.md`](docs/e4_item_1_2.md).
-- [ ] **1.3 — Checklist obrigatório:** produzir painéis de acertos e erros,
-  exemplos licenciados e validação com representantes do público-alvo. A
-  infraestrutura e os exemplos estão preparados; painéis e testes reais estão
-  acompanhados em [`docs/e4_item_1_3.md`](docs/e4_item_1_3.md). A tag local
-  `e3` aponta para o commit final da entrega anterior (`1be20ac`).
+- [x] **1.3 — Encerrado no escopo atual:** os seis painéis do teste, os
+  exemplos licenciados e o protocolo de avaliação estão concluídos. A
+  validação com representantes do público-alvo não foi realizada e permanece
+  registrada como limitação, sem dados simulados. O acompanhamento está em
+  [`docs/e4_item_1_3.md`](docs/e4_item_1_3.md). A tag local `e3` aponta para o
+  commit final da entrega anterior (`1be20ac`).
 - [ ] **2.1 — Evidências e controle de versão:** preservar notebooks
   executados e logs finais e concluir o versionamento dos artefatos exigidos.
 
 Esta seção será atualizada a cada correção concluída na branch `delivery-e4`.
+
+## Evidências visuais do Modelo A
+
+Os painéis foram produzidos sobre a partição de teste do D-Fire, usando os
+limiares escolhidos exclusivamente na validação: `0,191284` para fumaça e
+`0,267090` para fogo. Caixas verdes são rótulos de referência; caixas
+vermelhas são predições que efetivamente alcançaram o limiar. O manifesto e a
+proveniência estão em
+[`results/e4_item_1_3/`](results/e4_item_1_3/README.md).
+
+### Acertos
+
+<p>
+  <img src="results/e4_item_1_3/panels/01_acerto_fumaca.png" width="49%" alt="Acertos de detecção de fumaça">
+  <img src="results/e4_item_1_3/panels/02_acerto_fogo.png" width="49%" alt="Acertos de detecção de fogo">
+</p>
+
+### Falsos positivos
+
+Os exemplos mostram confusão com nuvens, brilho solar, iluminação noturna e
+regiões visualmente ambíguas. Alguns casos contêm sinais visuais plausíveis,
+mas não possuem o rótulo da classe avaliada; por isso são falsos positivos em
+relação à referência do conjunto.
+
+<p>
+  <img src="results/e4_item_1_3/panels/03_falso_positivo_fumaca.png" width="49%" alt="Falsos positivos de fumaça">
+  <img src="results/e4_item_1_3/panels/04_falso_positivo_fogo.png" width="49%" alt="Falsos positivos de fogo">
+</p>
+
+### Falsos negativos
+
+Os erros se concentram em fumaça fina ou distante e em focos de fogo muito
+pequenos, distantes ou observados sob iluminação difícil.
+
+<p>
+  <img src="results/e4_item_1_3/panels/05_falso_negativo_fumaca.png" width="49%" alt="Falsos negativos de fumaça">
+  <img src="results/e4_item_1_3/panels/06_falso_negativo_fogo.png" width="49%" alt="Falsos negativos de fogo">
+</p>
 
 ## Aplicação entregue
 

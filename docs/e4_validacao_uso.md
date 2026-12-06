@@ -1,5 +1,8 @@
 # E4 — protocolo de validação de uso
 
+> **Status:** não executado no escopo atual. O protocolo é preservado para uma
+> continuação futura; não foram criados dados ou respostas simuladas.
+
 Este documento deve ser preenchido com participantes reais. Não substitua os
 resultados ausentes por respostas simuladas.
 

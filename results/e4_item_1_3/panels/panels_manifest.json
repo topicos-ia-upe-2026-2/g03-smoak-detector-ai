@@ -1,0 +1,194 @@
+[
+  {
+    "panel": "01_acerto_fumaca.png",
+    "case": "true_positive",
+    "class": "fumaça",
+    "image": "WEB11041.jpg",
+    "score": 0.937988,
+    "threshold": 0.191284
+  },
+  {
+    "panel": "01_acerto_fumaca.png",
+    "case": "true_positive",
+    "class": "fumaça",
+    "image": "PublicDataset01103.jpg",
+    "score": 0.932129,
+    "threshold": 0.191284
+  },
+  {
+    "panel": "01_acerto_fumaca.png",
+    "case": "true_positive",
+    "class": "fumaça",
+    "image": "WEB11320.jpg",
+    "score": 0.929199,
+    "threshold": 0.191284
+  },
+  {
+    "panel": "01_acerto_fumaca.png",
+    "case": "true_positive",
+    "class": "fumaça",
+    "image": "WEB11390.jpg",
+    "score": 0.928223,
+    "threshold": 0.191284
+  },
+  {
+    "panel": "02_acerto_fogo.png",
+    "case": "true_positive",
+    "class": "fogo",
+    "image": "AoF07729.jpg",
+    "score": 0.89502,
+    "threshold": 0.26709
+  },
+  {
+    "panel": "02_acerto_fogo.png",
+    "case": "true_positive",
+    "class": "fogo",
+    "image": "AoF07732.jpg",
+    "score": 0.88916,
+    "threshold": 0.26709
+  },
+  {
+    "panel": "02_acerto_fogo.png",
+    "case": "true_positive",
+    "class": "fogo",
+    "image": "AoF07779.jpg",
+    "score": 0.886719,
+    "threshold": 0.26709
+  },
+  {
+    "panel": "02_acerto_fogo.png",
+    "case": "true_positive",
+    "class": "fogo",
+    "image": "AoF07810.jpg",
+    "score": 0.883789,
+    "threshold": 0.26709
+  },
+  {
+    "panel": "03_falso_positivo_fumaca.png",
+    "case": "false_positive",
+    "class": "fumaça",
+    "image": "WEB10978.jpg",
+    "score": 0.871582,
+    "threshold": 0.191284
+  },
+  {
+    "panel": "03_falso_positivo_fumaca.png",
+    "case": "false_positive",
+    "class": "fumaça",
+    "image": "AoF07770.jpg",
+    "score": 0.83252,
+    "threshold": 0.191284
+  },
+  {
+    "panel": "03_falso_positivo_fumaca.png",
+    "case": "false_positive",
+    "class": "fumaça",
+    "image": "WEB09975.jpg",
+    "score": 0.796875,
+    "threshold": 0.191284
+  },
+  {
+    "panel": "03_falso_positivo_fumaca.png",
+    "case": "false_positive",
+    "class": "fumaça",
+    "image": "AoF07738.jpg",
+    "score": 0.791504,
+    "threshold": 0.191284
+  },
+  {
+    "panel": "04_falso_positivo_fogo.png",
+    "case": "false_positive",
+    "class": "fogo",
+    "image": "WEB09505.jpg",
+    "score": 0.695312,
+    "threshold": 0.26709
+  },
+  {
+    "panel": "04_falso_positivo_fogo.png",
+    "case": "false_positive",
+    "class": "fogo",
+    "image": "WEB10979.jpg",
+    "score": 0.665039,
+    "threshold": 0.26709
+  },
+  {
+    "panel": "04_falso_positivo_fogo.png",
+    "case": "false_positive",
+    "class": "fogo",
+    "image": "WEB10214.jpg",
+    "score": 0.636719,
+    "threshold": 0.26709
+  },
+  {
+    "panel": "04_falso_positivo_fogo.png",
+    "case": "false_positive",
+    "class": "fogo",
+    "image": "PublicDataset01213.jpg",
+    "score": 0.617188,
+    "threshold": 0.26709
+  },
+  {
+    "panel": "05_falso_negativo_fumaca.png",
+    "case": "false_negative",
+    "class": "fumaça",
+    "image": "WEB11404.jpg",
+    "score": 0.00194168,
+    "threshold": 0.191284
+  },
+  {
+    "panel": "05_falso_negativo_fumaca.png",
+    "case": "false_negative",
+    "class": "fumaça",
+    "image": "PublicDataset01125.jpg",
+    "score": 0.00252724,
+    "threshold": 0.191284
+  },
+  {
+    "panel": "05_falso_negativo_fumaca.png",
+    "case": "false_negative",
+    "class": "fumaça",
+    "image": "WEB11287.jpg",
+    "score": 0.00541687,
+    "threshold": 0.191284
+  },
+  {
+    "panel": "05_falso_negativo_fumaca.png",
+    "case": "false_negative",
+    "class": "fumaça",
+    "image": "WEB11250.jpg",
+    "score": 0.00926208,
+    "threshold": 0.191284
+  },
+  {
+    "panel": "06_falso_negativo_fogo.png",
+    "case": "false_negative",
+    "class": "fogo",
+    "image": "WEB10032.jpg",
+    "score": 0.0,
+    "threshold": 0.26709
+  },
+  {
+    "panel": "06_falso_negativo_fogo.png",
+    "case": "false_negative",
+    "class": "fogo",
+    "image": "PublicDataset01165.jpg",
+    "score": 0.00190926,
+    "threshold": 0.26709
+  },
+  {
+    "panel": "06_falso_negativo_fogo.png",
+    "case": "false_negative",
+    "class": "fogo",
+    "image": "WEB10030.jpg",
+    "score": 0.00388527,
+    "threshold": 0.26709
+  },
+  {
+    "panel": "06_falso_negativo_fogo.png",
+    "case": "false_negative",
+    "class": "fogo",
+    "image": "WEB11713.jpg",
+    "score": 0.00395966,
+    "threshold": 0.26709
+  }
+]
