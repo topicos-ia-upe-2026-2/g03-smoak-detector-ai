@@ -1,0 +1,22 @@
+{
+  "protocol": "E3 item 1.1",
+  "image_size": 640,
+  "batch_size": 8,
+  "device": "0",
+  "dataset_root": "/content/dfire_clean",
+  "data_yaml": "/content/dfire_e3_item_1_1.yaml",
+  "splits": {
+    "val": 3099,
+    "test": 4306
+  },
+  "models": {
+    "modelo_a": {
+      "path": "/content/drive/MyDrive/smoak-detector-ia/models/smoak_detector_best.pt",
+      "sha256": "ed4120fa4e343fdb275ff5e5b9a737a62ebe2c01797f6ad2299b03907a083907"
+    },
+    "modelo_b": {
+      "path": "/content/drive/MyDrive/smoak-detector-ia/runs/e3_freeze0_seed42/dfire-freeze0/weights/best.pt",
+      "sha256": "c48d5a79221c37a597a577455dcdcc0da7597e1d5665e53727c049e394b05f5f"
+    }
+  }
+}

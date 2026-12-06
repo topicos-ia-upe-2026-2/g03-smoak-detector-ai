@@ -1,4 +1,4 @@
-# Smoak Detector AI — Delivery E3
+# Smoak Detector AI — Delivery E4
 
 Protótipo acadêmico para detecção visual de indícios de **fumaça** e **fogo** em
 imagens. O projeto usa YOLOv7 para localização por caixas e oferece uma
@@ -6,9 +6,10 @@ aplicação web local em Gradio para demonstração.
 
 ## Estado atual
 
-A E3 transformou o pipeline experimental da entrega anterior em uma aplicação
-local utilizável e ampliou o treinamento para toda a partição de treino do
-D-Fire.
+A E4 parte da aplicação e dos modelos produzidos na E3 para corrigir as
+pendências apontadas na revisão técnica. A primeira correção concluída foi a
+avaliação integral e reproduzível dos modelos A e B nas partições de validação
+e teste do D-Fire.
 
 - **Modelo A:** YOLOv7, 10 épocas e `freeze=50`. É o modelo atualmente usado
   pela aplicação Gradio.
@@ -16,11 +17,23 @@ D-Fire.
   concluído e o checkpoint está preservado no Google Drive.
 - **Modelo C gradual:** retirado do escopo desta entrega.
 
-A comparação final A × B não foi concluída porque o Colab bloqueou novas
-sessões de GPU após o treinamento do B. Por isso, o projeto não declara um
-vencedor nem apresenta métricas que não tenham sido medidas. A aplicação
-permanece no Modelo A por continuidade da demonstração, não por comprovação de
-superioridade sobre o B.
+A avaliação completa A × B foi executada em 3.099 imagens de validação e 4.306
+imagens de teste. O Modelo A venceu nas métricas de presença por imagem e de
+localização por caixas; por isso, permanece como o modelo da aplicação.
+
+## Correções da E4
+
+- [x] **1.1 — Recuperação e geração de métricas:** avaliação A × B concluída
+  em validação e teste, com predições, configuração, hashes e relatórios
+  preservados em [`results/e3_item_1_1/`](results/e3_item_1_1/README.md).
+- [ ] **1.2 — Disponibilização dos checkpoints:** publicar A e B em endereço
+  estável e validar o download por SHA-256.
+- [ ] **1.3 — Checklist obrigatório:** produzir painéis de acertos e erros,
+  exemplos licenciados e validação com representantes do público-alvo.
+- [ ] **2.1 — Evidências e controle de versão:** preservar notebooks
+  executados e logs finais e concluir o versionamento dos artefatos exigidos.
+
+Esta seção será atualizada a cada correção concluída na branch `delivery-e4`.
 
 ## Aplicação entregue
 
@@ -128,9 +141,19 @@ D-Fire continua registrada como pendência.
 | Semente controlada | execução preservada | 42 |
 | Situação | usado no Gradio | treinamento concluído |
 
-O notebook está preparado para validar A e B, escolher limiares por F1 na
-validação e executar o teste apenas no modelo selecionado. Essa etapa não foi
-concluída nesta entrega por indisponibilidade de GPU.
+Na validação por presença na imagem, o Modelo A superou o Modelo B nas duas
+classes. No teste, o F1 do A foi 0,8899 para fumaça e 0,9229 para fogo, contra
+0,8153 e 0,8916 no B. A taxa de alerta em imagens negativas também foi menor
+no A: 11,82% contra 23,96% para fumaça e 3,13% contra 4,48% para fogo.
+
+Os resultados completos e a configuração estão em
+[`results/e3_item_1_1/`](results/e3_item_1_1/README.md).
+
+O item 1.1 pode ser reproduzido fora do Colab com
+[`scripts/evaluate_e3.py`](scripts/evaluate_e3.py). O script executa validação
+e teste dos dois modelos a 640 px, exige as contagens completas, salva as
+predições e consolida as métricas. Veja o
+[passo a passo para CPU ou Kaggle](docs/e3_etapa_1_1.md).
 
 Os resultados da E2 (`mAP@0.5` de 0,322 para `freeze=50` e 0,204 para
 `freeze=0`) pertencem a execuções curtas de três épocas com somente 3.000
@@ -142,6 +165,11 @@ dos modelos atuais de dez épocas.
 O notebook principal da entrega é:
 
 [`notebooks/e3_experimentos_controlados.ipynb`](notebooks/e3_experimentos_controlados.ipynb)
+
+Para executar apenas a correção do item 1.1 no Colab, sem repetir os
+treinamentos, use:
+
+[`notebooks/e3_revisao_item_1_1_colab.ipynb`](notebooks/e3_revisao_item_1_1_colab.ipynb)
 
 Ele contém células alternativas para iniciar ou retomar treinamentos. Portanto,
 não use **Executar tudo**. Os checkpoints e resultados são gravados diretamente
@@ -204,9 +232,9 @@ as execuções permanecem no repositório.
 
 ## Próximos passos
 
-1. concluir a validação completa A × B;
-2. escolher o limiar na validação;
-3. executar o teste uma única vez no modelo vencedor;
+1. publicar os checkpoints e seus hashes conforme o item 1.2;
+2. gerar os painéis de erros e realizar a validação de uso do item 1.3;
+3. preservar os notebooks executados e logs finais no item 2.1;
 4. repetir A e B com três sementes e reportar média e desvio-padrão;
 5. analisar falsos positivos e falsos negativos;
 6. testar FireNet para presença de fogo e uma variante RGB de SmokeNet;
