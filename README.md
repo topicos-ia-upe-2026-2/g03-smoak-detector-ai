@@ -26,8 +26,9 @@ localização por caixas; por isso, permanece como o modelo da aplicação.
 - [x] **1.1 — Recuperação e geração de métricas:** avaliação A × B concluída
   em validação e teste, com predições, configuração, hashes e relatórios
   preservados em [`results/e3_item_1_1/`](results/e3_item_1_1/README.md).
-- [ ] **1.2 — Disponibilização dos checkpoints:** publicar A e B em endereço
-  estável e validar o download por SHA-256.
+- [x] **1.2 — Disponibilização dos checkpoints:** A e B publicados no Google
+  Drive como leitura pública por link; download automático e integridade por
+  SHA-256 validados em [`docs/e4_item_1_2.md`](docs/e4_item_1_2.md).
 - [ ] **1.3 — Checklist obrigatório:** produzir painéis de acertos e erros,
   exemplos licenciados e validação com representantes do público-alvo.
 - [ ] **2.1 — Evidências e controle de versão:** preservar notebooks
@@ -56,7 +57,8 @@ certificados, equipes de emergência ou protocolos de segurança.
 
 - Python 3.12;
 - Git;
-- checkpoint A em `weights/smoak_detector_best.pt`;
+- acesso à internet no primeiro uso ou checkpoint A já disponível em
+  `weights/smoak_detector_best.pt`;
 - GPU NVIDIA opcional.
 
 O Python 3.14 deve ser evitado neste projeto porque apresentou
@@ -90,8 +92,34 @@ a207844b1ce82d204ab36d87d496728d3d2348e7
 python app.py
 ```
 
-O navegador abrirá a aplicação local. Na primeira análise, o carregamento do
-checkpoint pode levar alguns segundos.
+Antes de abrir o navegador, a aplicação baixa automaticamente o checkpoint A
+quando ele estiver ausente ou inválido. O SHA-256 é verificado antes do
+carregamento pelo YOLOv7.
+
+## Checkpoints e download verificado
+
+Os metadados versionados estão em
+[`weights/weights_manifest.json`](weights/weights_manifest.json). O arquivo
+existente só é substituído depois que tamanho e SHA-256 do download são
+confirmados. Os dois arquivos estão compartilhados como **Qualquer pessoa com
+o link — Leitor**, sem aparecer em pesquisas públicas do Drive.
+
+| Modelo | Arquivo no Drive | SHA-256 |
+|---|---|---|
+| A — `freeze=50` | [smoak_detector_best.pt](https://drive.google.com/file/d/1bJBsSty3b996WmItd14JcutY8PolLFgr/view) | `ed4120fa4e343fdb275ff5e5b9a737a62ebe2c01797f6ad2299b03907a083907` |
+| B — `freeze=0` | [modelo B — best.pt](https://drive.google.com/file/d/1gTHBbvvP1nuyPp6kghXbStnwFR4s8ZS_/view) | `c48d5a79221c37a597a577455dcdcc0da7597e1d5665e53727c049e394b05f5f` |
+
+Para preparar somente o modelo usado pela aplicação:
+
+```powershell
+python scripts/download_weights.py
+```
+
+Para obter A e B:
+
+```powershell
+python scripts/download_weights.py --all
+```
 
 ## Dados
 

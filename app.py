@@ -22,6 +22,7 @@ from PIL import Image
 from src.alert_service import classify_alert
 from src.detector import DetectorSetupError, YoloV7Detector
 from src.image_processing import TABLE_HEADERS, annotate_image, table_rows, write_csv
+from src.weights import WeightDownloadError, ensure_model
 
 
 ROOT = Path(__file__).resolve().parent
@@ -34,7 +35,11 @@ LOGGER = logging.getLogger(__name__)
 
 @lru_cache(maxsize=1)
 def get_detector() -> YoloV7Detector:
-    return YoloV7Detector(WEIGHTS, YOLOV7)
+    try:
+        verified_weights = ensure_model("modelo_a")
+    except WeightDownloadError as exc:
+        raise DetectorSetupError(str(exc)) from exc
+    return YoloV7Detector(verified_weights, YOLOV7)
 
 
 def error_alert(message: str) -> str:
@@ -187,6 +192,10 @@ def build_app() -> gr.Blocks:
 
 if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO)
+    try:
+        ensure_model("modelo_a")
+    except WeightDownloadError as exc:
+        raise SystemExit(f"Não foi possível preparar o checkpoint: {exc}") from exc
     application = build_app()
     application.queue(default_concurrency_limit=1, max_size=4)
     application.launch(inbrowser=True, show_error=True)

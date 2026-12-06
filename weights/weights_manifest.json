@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "models": {
+    "modelo_a": {
+      "description": "YOLOv7, 10 épocas, freeze=50; modelo usado pela aplicação",
+      "file_id": "1bJBsSty3b996WmItd14JcutY8PolLFgr",
+      "view_url": "https://drive.google.com/file/d/1bJBsSty3b996WmItd14JcutY8PolLFgr/view",
+      "destination": "weights/smoak_detector_best.pt",
+      "size_bytes": 74786433,
+      "sha256": "ed4120fa4e343fdb275ff5e5b9a737a62ebe2c01797f6ad2299b03907a083907"
+    },
+    "modelo_b": {
+      "description": "YOLOv7, 10 épocas, freeze=0, seed=42; modelo comparativo",
+      "file_id": "1gTHBbvvP1nuyPp6kghXbStnwFR4s8ZS_",
+      "view_url": "https://drive.google.com/file/d/1gTHBbvvP1nuyPp6kghXbStnwFR4s8ZS_/view",
+      "destination": "weights/modelo_b_best.pt",
+      "size_bytes": 74785217,
+      "sha256": "c48d5a79221c37a597a577455dcdcc0da7597e1d5665e53727c049e394b05f5f"
+    }
+  }
+}
