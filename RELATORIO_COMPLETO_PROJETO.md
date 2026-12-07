@@ -38,6 +38,12 @@ O sistema deve ser entendido como um **apoio experimental à triagem visual**. E
 
 ### 2.1 Problema abordado
 
+**Cliente e beneficiário.** O Núcleo Verde é o cliente fictício definido para representar uma organização que precisa examinar imagens de ambientes sujeitos a incêndios. O usuário previsto é a pessoa responsável pela triagem dessas imagens; o benefício esperado é destacar possíveis sinais de fumaça ou fogo para revisão humana.
+
+**Processo atual no cenário proposto.** Sem uma ferramenta de apoio, essa pessoa precisaria observar as imagens e decidir quais merecem atenção. Essa descrição é uma hipótese de uso do projeto, não o resultado de entrevista ou observação de uma organização real.
+
+**Uso do protótipo.** O usuário envia uma imagem JPG ou PNG pela aplicação local, aciona a análise e recebe a imagem anotada, as classes detectadas, as confianças, um alerta e a possibilidade de exportar os resultados. O protótipo ajuda na triagem; a decisão e o encaminhamento continuam sob responsabilidade humana. Não há integração demonstrada com câmeras ao vivo nem validação operacional com o Núcleo Verde.
+
 A identificação precoce de fumaça e fogo pode auxiliar o monitoramento de florestas, áreas rurais, instalações e outros ambientes sujeitos a incêndios. A inspeção humana contínua de imagens é custosa e sujeita a atrasos, enquanto sistemas automatizados podem destacar cenas que merecem revisão prioritária.
 
 O desafio técnico consiste em distinguir fumaça e fogo de elementos visualmente semelhantes, como:
@@ -71,6 +77,10 @@ Desenvolver e avaliar um detector de fumaça e fogo baseado em YOLOv7 e disponib
 ## 3. Escopo e evolução das entregas
 
 ### 3.1 E1 — definição do projeto
+
+**Artigo-base e relação com a implementação.** Wang, Bochkovskiy e Liao apresentam o método de detecção de objetos no artigo *YOLOv7: Trainable bag-of-freebies sets new state-of-the-art for real-time object detectors* (CVPR, 2023). Um detector informa a classe encontrada e a posição aproximada do objeto por meio de uma caixa; isso corresponde à necessidade de mostrar onde há possíveis sinais de fumaça e fogo.
+
+O grupo utilizou a implementação YOLOv7 P5 e partiu de pesos pré-treinados (`yolov7_training.pt`). Em seguida, adaptou o detector às classes `fire` e `smoke` com imagens do D-Fire. A correspondência com o artigo está na família de modelo e no método de detecção utilizado. O grupo não reimplementou a arquitetura nem reproduziu os experimentos do artigo; os resultados publicados pelos autores não são métricas medidas neste projeto.
 
 A etapa inicial definiu a detecção de fumaça e fogo como problema de visão computacional, adotou a família YOLO como base e organizou o repositório acadêmico. Os materiais de proposta e fundamentação científica permanecem no diretório acadêmico que contém o repositório.
 
@@ -916,6 +926,8 @@ O protótipo está adequado para demonstração, estudo e continuação experime
 ---
 
 ## 19. Referências e documentos internos
+
+- WANG, Chien-Yao; BOCHKOVSKIY, Alexey; LIAO, Hong-Yuan Mark. *YOLOv7: Trainable bag-of-freebies sets new state-of-the-art for real-time object detectors*. Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR), 2023, p. 7464–7475. DOI: [10.1109/CVPR52729.2023.00721](https://doi.org/10.1109/CVPR52729.2023.00721).
 
 - `README.md` — estado e instruções da entrega E4;
 - `docs/e2_dados_baseline.md` — protocolo e resultados da E2;
