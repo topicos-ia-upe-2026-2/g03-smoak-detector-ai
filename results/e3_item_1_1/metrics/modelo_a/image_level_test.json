@@ -1,0 +1,8 @@
+{
+  "split": "test", "dataset_root": "/content/dfire_clean", "predictions": "/content/drive/MyDrive/smoak-detector-ia/results/e3_item_1_1/yolo/modelo_a-test/labels", "images": 4306,
+  "threshold_source": "/content/drive/MyDrive/smoak-detector-ia/results/e3_item_1_1/metrics/modelo_a/image_level_val.json",
+  "metrics": {
+    "fumaça": {"threshold": 0.191284, "ap": 0.9470617272945058, "precision": 0.8772175536881419, "recall": 0.9029312830370014, "f1": 0.8898887047122898, "negative_alert_rate": 0.11820224719101123, "true_positive": 1879, "false_positive": 263, "false_negative": 202, "true_negative": 1962, "positives": 2081, "negatives": 2225},
+    "fogo": {"threshold": 0.26709, "ap": 0.9747866973125912, "precision": 0.9123575810692375, "recall": 0.9336322869955157, "f1": 0.9228723404255319, "negative_alert_rate": 0.031338138514572234, "true_positive": 1041, "false_positive": 100, "false_negative": 74, "true_negative": 3091, "positives": 1115, "negatives": 3191}
+  }
+}

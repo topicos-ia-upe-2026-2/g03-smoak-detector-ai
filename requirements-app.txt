@@ -14,3 +14,4 @@ seaborn>=0.13,<1
 psutil>=5.9,<8
 thop>=0.1.1
 tqdm>=4.66,<5
+gdown>=5.2,<6

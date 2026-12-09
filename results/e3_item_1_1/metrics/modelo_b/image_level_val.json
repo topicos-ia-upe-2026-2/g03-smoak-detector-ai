@@ -1,0 +1,8 @@
+{
+  "split": "val", "dataset_root": "/content/dfire_clean", "predictions": "/content/drive/MyDrive/smoak-detector-ia/results/e3_item_1_1/yolo/modelo_b-val/labels", "images": 3099,
+  "threshold_source": "selected_on_this_split",
+  "metrics": {
+    "fumaça": {"threshold": 0.191772, "ap": 0.8964644608165151, "precision": 0.7845622119815668, "recall": 0.8787096774193548, "f1": 0.8289713937918441, "negative_alert_rate": 0.24144609425435765, "true_positive": 1362, "false_positive": 374, "false_negative": 188, "true_negative": 1175, "positives": 1550, "negatives": 1549},
+    "fogo": {"threshold": 0.295654, "ap": 0.9597464959036948, "precision": 0.889010989010989, "recall": 0.9203640500568828, "f1": 0.9044158747903857, "negative_alert_rate": 0.045495495495495496, "true_positive": 809, "false_positive": 101, "false_negative": 70, "true_negative": 2119, "positives": 879, "negatives": 2220}
+  }
+}

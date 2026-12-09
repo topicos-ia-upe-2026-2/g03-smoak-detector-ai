@@ -39,6 +39,10 @@ third_party/
 
 # Mas mantenha versões pequenas e essenciais, se necessário:
 !data/exemplo-pequeno.csv
+!results/**/*.csv
+!results/**/*.json
+!weights/weights_manifest.json
+weights/.*.part*
 
 # Sistema operacional / editor
 .DS_Store

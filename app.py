@@ -22,11 +22,19 @@ from PIL import Image
 from src.alert_service import classify_alert
 from src.detector import DetectorSetupError, YoloV7Detector
 from src.image_processing import TABLE_HEADERS, annotate_image, table_rows, write_csv
+from src.weights import WeightDownloadError, ensure_model
 
 
 ROOT = Path(__file__).resolve().parent
 WEIGHTS = ROOT / "weights" / "smoak_detector_best.pt"
 YOLOV7 = ROOT / "third_party" / "yolov7"
+EXAMPLES_DIR = ROOT / "examples"
+EXAMPLE_IMAGES = (
+    EXAMPLES_DIR / "fire_smoke_cc0.jpg",
+    EXAMPLES_DIR / "forest_fire_cc0.png",
+    EXAMPLES_DIR / "distant_smoke_cc0.jpg",
+    EXAMPLES_DIR / "forest_fog_public_domain.jpg",
+)
 SESSION_DIR = Path(tempfile.mkdtemp(prefix="smoak-detector-"))
 atexit.register(lambda: shutil.rmtree(SESSION_DIR, ignore_errors=True))
 LOGGER = logging.getLogger(__name__)
@@ -34,7 +42,11 @@ LOGGER = logging.getLogger(__name__)
 
 @lru_cache(maxsize=1)
 def get_detector() -> YoloV7Detector:
-    return YoloV7Detector(WEIGHTS, YOLOV7)
+    try:
+        verified_weights = ensure_model("modelo_a")
+    except WeightDownloadError as exc:
+        raise DetectorSetupError(str(exc)) from exc
+    return YoloV7Detector(verified_weights, YOLOV7)
 
 
 def error_alert(message: str) -> str:
@@ -139,6 +151,11 @@ def build_app() -> gr.Blocks:
                     label="Limiar de confiança",
                 )
                 analyze_button = gr.Button("Analisar imagem", variant="primary")
+                gr.Examples(
+                    examples=[[str(path), 0.25] for path in EXAMPLE_IMAGES],
+                    inputs=[input_image, threshold],
+                    label="Exemplos com licença verificada",
+                )
             with gr.Column():
                 output_image = gr.Image(label="Resultado anotado", interactive=False)
                 alert_output = gr.HTML(
@@ -187,6 +204,10 @@ def build_app() -> gr.Blocks:
 
 if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO)
+    try:
+        ensure_model("modelo_a")
+    except WeightDownloadError as exc:
+        raise SystemExit(f"Não foi possível preparar o checkpoint: {exc}") from exc
     application = build_app()
     application.queue(default_concurrency_limit=1, max_size=4)
     application.launch(inbrowser=True, show_error=True)

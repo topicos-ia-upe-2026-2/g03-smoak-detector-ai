@@ -55,16 +55,23 @@ O relatório por imagem contém AP, precisão, recall, F1 e percentual de imagen
 negativas que geraram alerta. Essas métricas não devem ser chamadas de mAP de
 localização.
 
-### Situação no fechamento da entrega
+### Situação após a revisão da entrega
 
 - Modelo A: treinamento de dez épocas com `freeze=50` concluído e checkpoint
   integrado à aplicação;
 - Modelo B: treinamento de dez épocas com `freeze=0`, `seed=42`, concluído e
   checkpoint persistido no Google Drive;
 - Modelo C: não executado por decisão de escopo;
-- comparação A × B: preparada no notebook, mas não concluída porque o Colab
-  bloqueou novas sessões de GPU após o término do treinamento B;
-- teste final: não executado, pois nenhum modelo foi selecionado pela validação.
+- comparação A × B na validação por imagem: concluída; o Modelo A obteve F1
+  0,8964 para fumaça e 0,9371 para fogo, contra 0,8290 e 0,9044 no Modelo B;
+- teste completo A × B: concluído em 4.306 imagens; o Modelo A obteve F1 de
+  0,8899 para fumaça e 0,9229 para fogo, contra 0,8153 e 0,8916 no Modelo B;
+- localização no teste: o Modelo A obteve AP@0.50 geral de 0,699 e
+  AP@0.50:0.95 de 0,355, contra 0,645 e 0,327 no Modelo B;
+- decisão: Modelo A mantido na aplicação com base nos resultados de validação
+  e teste;
+- procedimento de baixo custo: disponível em `scripts/evaluate_e3.py`, com
+  instruções em `docs/e3_etapa_1_1.md` para CPU local ou Kaggle GPU.
 
 Os checkpoints finais do YOLOv7 têm o otimizador e o histórico interno
 removidos pelo procedimento `strip_optimizer`. Por isso, o arquivo exportado do

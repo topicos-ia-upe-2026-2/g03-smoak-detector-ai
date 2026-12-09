@@ -2,3 +2,4 @@
 # Para treinar no Google Colab, use requirements-colab.txt, que inclui este arquivo.
 Pillow>=10,<13
 kagglehub>=0.3,<2
+gdown>=5.2,<6
